@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>SUBSET SLAYER - 数I・数A 集合サバイバル</title>
+<style>
+  :root {
+    --bg: #070913;
+    --panel: #101526;
+    --border: #253054;
+    --cyan: #00f5ff;
+    --pink: #ff2a85;
+    --green: #39ff14;
+    --yellow: #ffe600;
+    --text: #eaf0ff;
+    --muted: #8b98bd;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at top, #101730 0%, var(--bg) 70%);
+    color: var(--text);
+    font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+  }
+  .hidden { display: none !important; }
+
+  .card {
+    width: min(94vw, 520px);
+    background: rgba(16, 21, 38, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-top: 28px;
+    box-shadow: 0 0 32px rgba(0, 245, 255, 0.12);
+  }
+  h1 {
+    margin: 0 0 6px;
+    text-align: center;
+    font-size: 2rem;
+    letter-spacing: 2px;
+    color: var(--cyan);
+    text-shadow: 0 0 14px rgba(0, 245, 255, 0.7);
+  }
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 22px;
+  }
+  label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #0a0e1b;
+    color: var(--text);
+    font-size: 1rem;
+    outline: none;
+  }
+  input:focus { border-color: var(--cyan); box-shadow: 0 0 10px rgba(0, 245, 255, 0.3); }
+
+  .row { display: flex; gap: 10px; align-items: center; }
+  .mt { margin-top: 14px; }
+
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 1rem;
+    font-weight: 700;
+    transition: transform 0.1s, box-shadow 0.15s;
+  }
+  button:active { transform: scale(0.97); }
+  .btn-primary {
+    background: linear-gradient(135deg, #00c8ff, #0066ff);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(0, 200, 255, 0.4);
+    width: 100%;
+  }
+  .btn-pink {
+    background: linear-gradient(135deg, #ff2a85, #b8005c);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(255, 42, 133, 0.4);
+    width: 100%;
+  }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+  }
+
+  .room-badge {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #090d1a;
+    border: 1px dashed var(--cyan);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+  }
+  .room-code {
+    font-size: 1.6rem;
+    font-weight: 900;
+    letter-spacing: 5px;
+    color: var(--yellow);
+    text-shadow: 0 0 10px rgba(255, 230, 0, 0.5);
+  }
+
+  .player-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 18px;
+  }
+  .player-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #171f38;
+    border: 1px solid #2b3861;
+    font-size: 0.9rem;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  .settings-box {
+    background: #0a0e1b;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+  .level-row {
+    display: grid;
+    grid-template-columns: 1fr 90px;
+    gap: 10px;
+    align-items: center;
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: #12182d;
+    border-radius: 8px;
+  }
+  .level-row label { margin: 0; color: var(--text); display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .time-input-wrap { display: flex; align-items: center; gap: 4px; font-size: 0.85rem; }
+  .time-input-wrap input { padding: 6px 8px; text-align: center; }
+
+  #gameView {
+    width: 100%;
+    max-width: 820px;
+    padding: 10px 12px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .hud-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .hud-pill {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 999px;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .question-box {
+    width: 100%;
+    background: linear-gradient(180deg, #131b36, #0b1022);
+    border: 2px solid var(--cyan);
+    border-radius: 14px;
+    padding: 12px 16px;
+    text-align: center;
+    box-shadow: 0 0 22px rgba(0, 245, 255, 0.2);
+    margin-bottom: 10px;
+  }
+  .q-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--green);
+  }
+  .q-formula {
+    font-size: clamp(1.25rem, 4vw, 1.9rem);
+    font-weight: 900;
+    color: #fff;
+    margin: 4px 0 8px;
+    text-shadow: 0 0 12px rgba(0, 245, 255, 0.6);
+  }
+  .q-explain {
+    font-size: 0.95rem;
+    color: var(--yellow);
+    background: rgba(255, 230, 0, 0.1);
+    border: 1px solid rgba(255, 230, 0, 0.4);
+    border-radius: 8px;
+    padding: 6px 10px;
+    margin-top: 6px;
+  }
+  .timer-track {
+    width: 100%;
+    height: 10px;
+    background: #1b2442;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .timer-bar {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, var(--green), var(--cyan));
+    transition: width 0.08s linear;
+  }
+  .timer-bar.danger { background: linear-gradient(90deg, #ff7b00, var(--pink)); }
+
+  .canvas-wrap {
+    position: relative;
+    width: min(94vw, 560px);
+    height: min(94vw, 560px);
+    touch-action: none;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    background: #05070f;
+    border: 2px solid #1f2b4d;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
+    display: block;
+  }
+
+  .spectator-banner {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 42, 133, 0.88);
+    color: #fff;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .legend {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .legend b { color: var(--text); }
+
+  .scoreboard {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .score-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .score-card.dead { opacity: 0.4; text-decoration: line-through; }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 7, 15, 0.84);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+  }
+  .overlay-card {
+    width: min(90vw, 420px);
+    background: var(--panel);
+    border: 2px solid var(--cyan);
+    border-radius: 16px;
+    padding: 26px;
+    text-align: center;
+    box-shadow: 0 0 40px rgba(0, 245, 255, 0.3);
+  }
+  .winner-title {
+    font-size: 1.7rem;
+    font-weight: 900;
+    color: var(--yellow);
+    margin: 10px 0 18px;
+    text-shadow: 0 0 14px rgba(255, 230, 0, 0.6);
+  }
+</style>
+</head>
+<body>
+
+<div id="entryView" class="card">
+  <h1>SUBSET SLAYER</h1>
+  <div class="subtitle">数I・数A 集合＆条件式サバイバル対戦</div>
+
+  <label for="nameInput">ニックネーム</label>
+  <input id="nameInput" type="text" maxlength="12" placeholder="例: ガウス太郎" />
+
+  <div class="mt">
+    <button id="createRoomBtn" class="btn-primary">新しいルームを作る（4桁合言葉を発行）</button>
+  </div>
+
+  <div class="mt" style="text-align:center; color:var(--muted); font-size:0.85rem;">― または合言葉で参加 ―</div>
+
+  <div class="row mt">
+    <input id="roomCodeInput" type="text" maxlength="8" placeholder="合言葉 (例: 4829)" style="text-transform:uppercase;" />
+    <button id="joinRoomBtn" class="btn-outline" style="white-space:nowrap;">参加</button>
+  </div>
+</div>
+
+<div id="lobbyView" class="card hidden">
+  <div class="room-badge">
+    <div>
+      <div style="font-size:0.78rem; color:var(--muted);">ルーム合言葉（友達に共有）</div>
+      <div id="displayRoomCode" class="room-code">----</div>
+    </div>
+    <button id="copyRoomBtn" class="btn-outline" style="padding:8px 12px; font-size:0.85rem;">URLコピー</button>
+  </div>
+
+  <div style="font-size:0.85rem; color:var(--muted);">参加者 (<span id="playerCount">0</span>人)</div>
+  <div id="lobbyPlayers" class="player-list"></div>
+
+  <div class="settings-box">
+    <div style="font-weight:700; margin-bottom:10px; color:var(--cyan);">
+      ゲーム設定 <span id="hostHint" style="font-size:0.78rem; color:var(--muted); font-weight:400;"></span>
+    </div>
+
+    <div class="row" style="justify-content:space-between;">
+      <label style="margin:0; color:var(--text);">初期マス目サイズ（正方形）</label>
+      <div class="row" style="width:140px;">
+        <input id="gridSizeInput" type="number" min="4" max="10" value="6" style="padding:6px; text-align:center;" />
+        <span id="gridSizeLabel" style="white-space:nowrap; font-weight:700;">6 × 6</span>
+      </div>
+    </div>
+
+    <div class="level-row">
+      <label><input type="checkbox" id="lv1Check" checked /> Lv.1 基本（集合・素数・倍数）</label>
+      <div class="time-input-wrap"><input type="number" id="lv1Time" min="3" max="30" value="6" />秒</div>
+    </div>
+    <div class="level-row">
+      <label><input type="checkbox" id="lv2Check" checked /> Lv.2 標準（ルート・不等式・約数）</label>
+      <div class="time-input-wrap"><input type="number" id="lv2Time" min="3" max="30" value="9" />秒</div>
+    </div>
+    <div class="level-row">
+      <label><input type="checkbox" id="lv3Check" checked /> Lv.3 応用（ド・モルガン・判別式）</label>
+      <div class="time-input-wrap"><input type="number" id="lv3Time" min="3" max="30" value="12" />秒</div>
+    </div>
+  </div>
+
+  <button id="startBtn" class="btn-pink">ゲームスタート！（1人でも練習可能）</button>
+  <div id="waitingMsg" class="hidden" style="text-align:center; color:var(--muted); font-size:0.9rem;">
+    ホストがゲームを開始するのを待っています...
+  </div>
+</div>
+
+<div id="gameView" class="hidden">
+  <div class="hud-top">
+    <div class="hud-pill">ROUND <span id="hudRound">1</span></div>
+    <div class="hud-pill">盤面 <span id="hudGrid">6×6</span></div>
+    <div class="hud-pill">残り生存 <span id="hudAlive">0</span>人</div>
+    <div class="hud-pill" style="color:var(--yellow);">ROOM: <span id="hudRoom">----</span></div>
+  </div>
+
+  <div class="question-box">
+    <div id="qTag" class="q-tag">SAFE ZONE 条件（ここに逃げ込め！）</div>
+    <div id="qFormula" class="q-formula">読み込み中...</div>
+    <div class="timer-track"><div id="timerBar" class="timer-bar"></div></div>
+    <div id="qExplain" class="q-explain hidden"></div>
+  </div>
+
+  <div class="canvas-wrap">
+    <canvas id="gameCanvas" width="600" height="600"></canvas>
+    <div id="spectatorBanner" class="spectator-banner hidden">観戦モード（ライフ0）</div>
+  </div>
+
+  <div class="legend">
+    操作: <b>WASD / 矢印キー</b> または <b>盤面ドラッグ</b> ｜ 記号: <b>∩</b> かつ / <b>∪</b> または / <b>¬</b> 〜でない
+  </div>
+
+  <div id="scoreboard" class="scoreboard"></div>
+</div>
+
+<div id="gameoverOverlay" class="overlay hidden">
+  <div class="overlay-card">
+    <div style="color:var(--muted); font-size:0.9rem;">MATCH FINISHED</div>
+    <div id="winnerText" class="winner-title">WINNER!</div>
+    <div id="finalSummary" style="color:var(--muted); margin-bottom:20px; font-size:0.95rem;"></div>
+    <div id="hostPostBtns" class="hidden">
+      <button id="rematchBtn" class="btn-pink">同じ設定でもう一度戦う</button>
+      <button id="backLobbyBtn" class="btn-outline mt" style="width:100%;">ロビー（設定画面）へ戻る</button>
+    </div>
+    <div id="guestPostMsg" class="hidden" style="color:var(--muted); font-size:0.9rem;">
+      ホストの操作を待っています...
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const entryView = document.getElementById("entryView");
+  const lobbyView = document.getElementById("lobbyView");
+  const gameView = document.getElementById("gameView");
+  const gameoverOverlay = document.getElementById("gameoverOverlay");
+
+  const nameInput = document.getElementById("nameInput");
+  const roomCodeInput = document.getElementById("roomCodeInput");
+  const displayRoomCode = document.getElementById("displayRoomCode");
+  const lobbyPlayers = document.getElementById("lobbyPlayers");
+  const playerCount = document.getElementById("playerCount");
+  const hostHint = document.getElementById("hostHint");
+  const startBtn = document.getElementById("startBtn");
+  const waitingMsg = document.getElementById("waitingMsg");
+
+  const gridSizeInput = document.getElementById("gridSizeInput");
+  const gridSizeLabel = document.getElementById("gridSizeLabel");
+  const lv1Check = document.getElementById("lv1Check");
+  const lv2Check = document.getElementById("lv2Check");
+  const lv3Check = document.getElementById("lv3Check");
+  const lv1Time = document.getElementById("lv1Time");
+  const lv2Time = document.getElementById("lv2Time");
+  const lv3Time = document.getElementById("lv3Time");
+
+  const hudRound = document.getElementById("hudRound");
+  const hudGrid = document.getElementById("hudGrid");
+  const hudAlive = document.getElementById("hudAlive");
+  const hudRoom = document.getElementById("hudRoom");
+  const qTag = document.getElementById("qTag");
+  const qFormula = document.getElementById("qFormula");
+  const qExplain = document.getElementById("qExplain");
+  const timerBar = document.getElementById("timerBar");
+  const spectatorBanner = document.getElementById("spectatorBanner");
+  const scoreboard = document.getElementById("scoreboard");
+
+  const winnerText = document.getElementById("winnerText");
+  const finalSummary = document.getElementById("finalSummary");
+  const hostPostBtns = document.getElementById("hostPostBtns");
+  const guestPostMsg = document.getElementById("guestPostMsg");
+
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+
+  let ws = null;
+  let myId = null;
+  let roomCode = "";
+  let state = null;
+  let revealStartTime = 0;
+  let lastPhase = "lobby";
+
+  const renderPlayers = new Map();
+
+  const keys = new Set();
+  let touchOrigin = null;
+  let touchVec = { dx: 0, dy: 0 };
+  let lastSentVec = { dx: 0, dy: 0 };
+
+  const params = new URLSearchParams(location.search);
+  if (params.get("room")) {
+    roomCodeInput.value = params.get("room").toUpperCase();
+  }
+  const savedName = localStorage.getItem("subset_slayer_name");
+  if (savedName) nameInput.value = savedName;
+
+  function connect(code) {
+    const nick = nameInput.value.trim() || `Player${Math.floor(Math.random() * 90 + 10)}`;
+    localStorage.setItem("subset_slayer_name", nick);
+    roomCode = code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (!roomCode) {
+      alert("合言葉を入力してください");
+      return;
+    }
+
+    const proto = location.protocol === "https:" ? "wss:" : "ws:";
+    ws = new WebSocket(`${proto}//${location.host}/ws/${encodeURIComponent(roomCode)}`);
+
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ type: "join", name: nick }));
+      displayRoomCode.textContent = roomCode;
+      hudRoom.textContent = roomCode;
+      history.replaceState(null, "", `?room=${roomCode}`);
+    };
+
+    ws.onmessage = (ev) => {
+      const msg = JSON.parse(ev.data);
+      if (msg.type === "welcome") {
+        myId = msg.id;
+      } else if (msg.type === "state") {
+        handleStateUpdate(msg);
+      }
+    };
+
+    ws.onclose = () => {
+      alert("サーバーとの接続が切れました。ページを再読み込みしてください。");
+    };
+  }
+
+  document.getElementById("createRoomBtn").onclick = () => {
+    const code = String(Math.floor(1000 + Math.random() * 9000));
+    connect(code);
+  };
+
+  document.getElementById("joinRoomBtn").onclick = () => {
+    connect(roomCodeInput.value);
+  };
+
+  document.getElementById("copyRoomBtn").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      document.getElementById("copyRoomBtn").textContent = "コピー完了!";
+      setTimeout(() => (document.getElementById("copyRoomBtn").textContent = "URLコピー"), 1500);
+    } catch (_) {
+      alert(`合言葉: ${roomCode}`);
+    }
+  };
+
+  function sendSettings() {
+    if (!ws || !state || myId !== state.hostId) return;
+    const levels = [];
+    if (lv1Check.checked) levels.push(1);
+    if (lv2Check.checked) levels.push(2);
+    if (lv3Check.checked) levels.push(3);
+    if (levels.length === 0) {
+      lv1Check.checked = true;
+      levels.push(1);
+    }
+    const size = Math.max(4, Math.min(10, Number(gridSizeInput.value) || 6));
+    gridSizeLabel.textContent = `${size} × ${size}`;
+    ws.send(JSON.stringify({
+      type: "updateSettings",
+      settings: {
+        initialGridSize: size,
+        levels,
+        times: {
+          1: Number(lv1Time.value) || 6,
+          2: Number(lv2Time.value) || 9,
+          3: Number(lv3Time.value) || 12,
+        },
+      },
+    }));
+  }
+
+  [gridSizeInput, lv1Check, lv2Check, lv3Check, lv1Time, lv2Time, lv3Time].forEach((el) => {
+    el.addEventListener("change", sendSettings);
+  });
+
+  startBtn.onclick = () => ws?.send(JSON.stringify({ type: "startGame" }));
+  document.getElementById("rematchBtn").onclick = () => ws?.send(JSON.stringify({ type: "startGame" }));
+  document.getElementById("backLobbyBtn").onclick = () => ws?.send(JSON.stringify({ type: "backToLobby" }));
+
+  function handleStateUpdate(newState) {
+    if (newState.phase === "reveal" && lastPhase !== "reveal") {
+      revealStartTime = performance.now();
+    }
+    lastPhase = newState.phase;
+    state = newState;
+
+    const isHost = myId === state.hostId;
+
+    const activeIds = new Set();
+    for (const p of state.players) {
+      activeIds.add(p.id);
+      if (!renderPlayers.has(p.id)) {
+        renderPlayers.set(p.id, { x: p.x, y: p.y });
+      }
+    }
+    for (const id of renderPlayers.keys()) {
+      if (!activeIds.has(id)) renderPlayers.delete(id);
+    }
+
+    entryView.classList.add("hidden");
+    if (state.phase === "lobby") {
+      lobbyView.classList.remove("hidden");
+      gameView.classList.add("hidden");
+      gameoverOverlay.classList.add("hidden");
+      updateLobbyUI(isHost);
+    } else {
+      lobbyView.classList.add("hidden");
+      gameView.classList.remove("hidden");
+      updateGameUI(isHost);
+    }
+  }
+
+  function updateLobbyUI(isHost) {
+    playerCount.textContent = state.players.length;
+    lobbyPlayers.innerHTML = state.players
+      .map((p) => `
+        <div class="player-chip">
+          <span class="dot" style="background:${p.color}; box-shadow:0 0 8px ${p.color};"></span>
+          <span>${escapeHtml(p.name)}${p.id === state.hostId ? " 👑" : ""}${p.id === myId ? " (自分)" : ""}</span>
+        </div>
+      `)
+      .join("");
+
+    hostHint.textContent = isHost ? "（あなたがホストです）" : "（ホストのみ変更可能）";
+    const inputs = [gridSizeInput, lv1Check, lv2Check, lv3Check, lv1Time, lv2Time, lv3Time];
+    inputs.forEach((el) => (el.disabled = !isHost));
+
+    if (!isHost || document.activeElement !== gridSizeInput) {
+      gridSizeInput.value = state.settings.initialGridSize;
+      gridSizeLabel.textContent = `${state.settings.initialGridSize} × ${state.settings.initialGridSize}`;
+    }
+    lv1Check.checked = state.settings.levels.includes(1);
+    lv2Check.checked = state.settings.levels.includes(2);
+    lv3Check.checked = state.settings.levels.includes(3);
+    if (!isHost) {
+      lv1Time.value = state.settings.times[1];
+      lv2Time.value = state.settings.times[2];
+      lv3Time.value = state.settings.times[3];
+    }
+
+    startBtn.classList.toggle("hidden", !isHost);
+    waitingMsg.classList.toggle("hidden", isHost);
+  }
+
+  function updateGameUI(isHost) {
+    hudRound.textContent = state.round;
+    hudGrid.textContent = `${state.gridSize}×${state.gridSize}`;
+    const aliveCount = state.players.filter((p) => p.alive).length;
+    hudAlive.textContent = aliveCount;
+
+    if (state.question) {
+      const lvLabel = ["", "Lv.1 基本", "Lv.2 標準", "Lv.3 応用"][state.question.level] || "";
+      if (state.phase === "playing") {
+        qTag.textContent = `${lvLabel} ｜ SAFE ZONE（この条件を満たすマスに逃げ込め！）`;
+        qTag.style.color = "var(--green)";
+        qExplain.classList.add("hidden");
+      } else {
+        qTag.textContent = `${lvLabel} ｜ 答え発表！`;
+        qTag.style.color = "var(--yellow)";
+        if (state.question.explanation) {
+          qExplain.textContent = `解説: ${state.question.explanation}`;
+          qExplain.classList.remove("hidden");
+        }
+      }
+      qFormula.textContent = state.question.formula;
+    }
+
+    const ratio = state.totalTimeMs > 0 ? Math.max(0, Math.min(1, state.timeLeftMs / state.totalTimeMs)) : 0;
+    timerBar.style.width = `${ratio * 100}%`;
+    timerBar.classList.toggle("danger", state.phase === "playing" && ratio < 0.3);
+
+    const me = state.players.find((p) => p.id === myId);
+    spectatorBanner.classList.toggle("hidden", !(me && !me.alive));
+
+    scoreboard.innerHTML = state.players
+      .map((p) => {
+        const hearts = "♥".repeat(p.lives) + "♡".repeat(Math.max(0, 3 - p.lives));
+        return `
+          <div class="score-card ${p.alive ? "" : "dead"}">
+            <span class="dot" style="background:${p.color}; box-shadow:0 0 8px ${p.color};"></span>
+            <span>${escapeHtml(p.name)}</span>
+            <span style="color:#ff4d79; letter-spacing:2px;">${hearts}</span>
+          </div>
+        `;
+      })
+      .join("");
+
+    if (state.phase === "gameover") {
+      gameoverOverlay.classList.remove("hidden");
+      if (state.winner?.soloScore !== undefined) {
+        winnerText.textContent = `SCORE: ${state.winner.soloScore} 問クリア！`;
+        finalSummary.textContent = "ソロ練習モード終了";
+      } else if (state.winner?.draw) {
+        winnerText.textContent = "DRAW（全員同時脱落）";
+        finalSummary.textContent = `全 ${state.round} ラウンドの激闘でした！`;
+      } else if (state.winner?.name) {
+        winnerText.textContent = `🏆 ${state.winner.name} の優勝！`;
+        finalSummary.textContent = `全 ${state.round} ラウンドを生き残りました！`;
+      }
+      hostPostBtns.classList.toggle("hidden", !isHost);
+      guestPostMsg.classList.toggle("hidden", isHost);
+    } else {
+      gameoverOverlay.classList.add("hidden");
+    }
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "w", "a", "s", "d", "W", "A", "S", "D"].includes(e.key)) {
+      if (state && state.phase === "playing") e.preventDefault();
+      keys.add(e.key.toLowerCase());
+    }
+  });
+  window.addEventListener("keyup", (e) => {
+    keys.delete(e.key.toLowerCase());
+  });
+  window.addEventListener("blur", () => keys.clear());
+
+  canvas.addEventListener("pointerdown", (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    touchOrigin = { x: e.clientX, y: e.clientY };
+    touchVec = { dx: 0, dy: 0 };
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!touchOrigin) return;
+    const dx = e.clientX - touchOrigin.x;
+    const dy = e.clientY - touchOrigin.y;
+    const maxR = 44;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 6) {
+      touchVec = { dx: 0, dy: 0 };
+    } else {
+      const clamped = Math.min(1, dist / maxR);
+      touchVec = { dx: (dx / dist) * clamped, dy: (dy / dist) * clamped };
+    }
+  });
+  canvas.addEventListener("pointerup", () => {
+    touchOrigin = null;
+    touchVec = { dx: 0, dy: 0 };
+  });
+  canvas.addEventListener("pointercancel", () => {
+    touchOrigin = null;
+    touchVec = { dx: 0, dy: 0 };
+  });
+
+  function sendInputLoop() {
+    if (ws && ws.readyState === 1 && state && state.phase === "playing") {
+      let dx = 0, dy = 0;
+      if (keys.has("arrowleft") || keys.has("a")) dx -= 1;
+      if (keys.has("arrowright") || keys.has("d")) dx += 1;
+      if (keys.has("arrowup") || keys.has("w")) dy -= 1;
+      if (keys.has("arrowdown") || keys.has("s")) dy += 1;
+
+      if (dx === 0 && dy === 0 && touchOrigin) {
+        dx = touchVec.dx;
+        dy = touchVec.dy;
+      }
+
+      const rx = Math.round(dx * 100) / 100;
+      const ry = Math.round(dy * 100) / 100;
+      if (rx !== lastSentVec.dx || ry !== lastSentVec.dy) {
+        lastSentVec = { dx: rx, dy: ry };
+        ws.send(JSON.stringify({ type: "input", dx: rx, dy: ry }));
+      }
+    }
+    setTimeout(sendInputLoop, 40);
+  }
+  sendInputLoop();
+
+  const CELL_STYLES = {
+    red:   { fill: "#381220", stroke: "#ff3366", text: "#ffd6e0" },
+    blue:  { fill: "#102145", stroke: "#2b8cff", text: "#d6ebff" },
+    white: { fill: "#282e3f", stroke: "#c9d4f0", text: "#ffffff" },
+  };
+
+  function draw() {
+    requestAnimationFrame(draw);
+    if (!state || state.phase === "lobby" || !state.grid.length) return;
+
+    const W = canvas.width;
+    const H = canvas.height;
+    const N = state.gridSize;
+    const pad = 12;
+    const boardSize = W - pad * 2;
+    const cellSize = boardSize / N;
+
+    ctx.clearRect(0, 0, W, H);
+
+    const isReveal = state.phase === "reveal" || state.phase === "gameover";
+    const fallProgress = isReveal
+      ? Math.min(1, (performance.now() - revealStartTime) / 900)
+      : 0;
+
+    const occupiedBy = new Map();
+    for (const p of state.players) {
+      if (p.alive && p.occupiedCell) {
+        occupiedBy.set(`${p.occupiedCell.col},${p.occupiedCell.row}`, p);
+      }
+    }
+
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const cell = state.grid[r * N + c];
+        if (!cell) continue;
+
+        const cx = pad + c * cellSize + cellSize / 2;
+        const cy = pad + r * cellSize + cellSize / 2;
+        const st = CELL_STYLES[cell.color] || CELL_STYLES.white;
+        const occPlayer = occupiedBy.get(`${c},${r}`);
+
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        if (isReveal && cell.isSafe === false) {
+          const ease = fallProgress * fallProgress;
+          const scale = Math.max(0.01, 1 - ease * 0.92);
+          ctx.globalAlpha = Math.max(0, 1 - ease * 1.15);
+          ctx.scale(scale, scale);
+          ctx.rotate(ease * 0.45 * ((c + r) % 2 === 0 ? 1 : -1));
+        }
+
+        const gap = Math.max(3, cellSize * 0.06);
+        const half = (cellSize - gap) / 2;
+
+        ctx.fillStyle = st.fill;
+        ctx.beginPath();
+        ctx.roundRect(-half, -half, half * 2, half * 2, Math.max(5, cellSize * 0.12));
+        ctx.fill();
+
+        if (occPlayer && !isReveal) {
+          ctx.fillStyle = occPlayer.color + "33";
+          ctx.fill();
+          ctx.lineWidth = Math.max(3, cellSize * 0.065);
+          ctx.strokeStyle = occPlayer.color;
+          ctx.shadowColor = occPlayer.color;
+          ctx.shadowBlur = 18;
+          ctx.stroke();
+        } else if (isReveal && cell.isSafe) {
+          ctx.lineWidth = Math.max(3, cellSize * 0.06);
+          ctx.strokeStyle = "#39ff14";
+          ctx.shadowColor = "#39ff14";
+          ctx.shadowBlur = 16;
+          ctx.stroke();
+        } else {
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = st.stroke;
+          ctx.shadowBlur = 0;
+          ctx.stroke();
+        }
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = st.text;
+        const fontSize = Math.floor(cellSize * (cell.label.length >= 3 ? 0.32 : 0.40));
+        ctx.font = `800 ${fontSize}px "Segoe UI", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(cell.label, 0, 1);
+
+        ctx.restore();
+      }
+    }
+
+    for (const p of state.players) {
+      if (!p.alive && !p.falling) continue;
+
+      const rp = renderPlayers.get(p.id) || { x: p.x, y: p.y };
+      if (Math.hypot(p.x - rp.x, p.y - rp.y) > 1.8) {
+        rp.x = p.x;
+        rp.y = p.y;
+      } else {
+        rp.x += (p.x - rp.x) * 0.35;
+        rp.y += (p.y - rp.y) * 0.35;
+      }
+
+      const px = pad + rp.x * cellSize;
+      const py = pad + rp.y * cellSize;
+      const radius = Math.max(10, cellSize * 0.24);
+
+      ctx.save();
+      ctx.translate(px, py);
+
+      if (isReveal && p.falling) {
+        const ease = fallProgress * fallProgress;
+        const sc = Math.max(0.05, 1 - ease * 0.9);
+        ctx.globalAlpha = Math.max(0, 1 - ease);
+        ctx.scale(sc, sc);
+      }
+
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 16;
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = p.id === myId ? 3.5 : 1.5;
+      ctx.strokeStyle = p.id === myId ? "#ffffff" : "#070913";
+      ctx.stroke();
+
+      ctx.font = `700 ${Math.max(11, Math.floor(cellSize * 0.18))}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillStyle = "rgba(5, 7, 15, 0.8)";
+      const nameW = ctx.measureText(p.name).width + 10;
+      ctx.fillRect(-nameW / 2, -radius - 20, nameW, 16);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(p.name, 0, -radius - 5);
+
+      ctx.restore();
+    }
+  }
+
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
